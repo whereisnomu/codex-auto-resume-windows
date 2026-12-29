@@ -26,8 +26,8 @@ jobs:
       - name: Check formatting
         shell: bash
         run: |
-          (cd src/rust && cargo fmt --all -- --check)
-          (cd src/advanced/rust && cargo fmt --all -- --check)
+          (cd src/rust && for crate in crates/*/; do cargo fmt --check -p "$(basename "$crate")"; done)
+          (cd src/advanced/rust && for crate in crates/*/; do cargo fmt --check -p "$(basename "$crate")"; done)
       - name: Check standard and advanced workspaces
         shell: bash
         run: |
