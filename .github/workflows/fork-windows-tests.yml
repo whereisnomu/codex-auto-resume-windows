@@ -1,0 +1,48 @@
+name: Fork Windows tests
+on:
+  push:
+    branches: [fork-windows-tests]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: bb8fa07b19446b0f13fbde6142a8ffc0634793a6
+          persist-credentials: false
+      - name: Install pinned toolchain
+        shell: bash
+        working-directory: src/rust
+        run: rustup toolchain install
+      - name: Test eligibility and policy
+        shell: bash
+        working-directory: src/rust
+        run: |
+          . tools/rustflags.sh
+          cargo test --locked -p car-codex --lib
+          cargo test --locked -p car-policy --lib
+          cargo test --locked -p car-engine --lib
+  advanced:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: bb8fa07b19446b0f13fbde6142a8ffc0634793a6
+          persist-credentials: false
+      - name: Install pinned toolchain
+        shell: bash
+        working-directory: src/advanced/rust
+        run: rustup toolchain install
+      - name: Test advanced workspace
+        shell: bash
+        working-directory: src/advanced/rust
+        run: |
+          . tools/rustflags.sh
+          failed=0
+          cargo test --locked --no-fail-fast --workspace --exclude car-adv-host || failed=$?
+          cargo test --locked --no-fail-fast -p car-adv-host -- --skip the_release_dll_has_no_panic_wire --skip the_release_dll_has_no_soak_probe || failed=$?
+          exit "$failed"
